@@ -1,0 +1,29 @@
+{
+  "title": "Mi juego",
+  "description": "Descripción del juego.",
+  "category": "Aventura",
+  "platform": "Windows",
+  "size": "2 GB",
+  "version": "1.0",
+  "developer": "Autor real",
+  "license": "Licencia o autorización de redistribución",
+  "source": "https://example.com",
+  "date": "2026-12-25",
+  "featured": false,
+  "tags": [
+    "Acción",
+    "Indie"
+  ],
+  "downloads": [
+    {
+      "url": "https://example.com/reemplazar-enlace",
+      "label": "Versión principal"
+    }
+  ],
+  "requirements": [
+    "Indica los requisitos reales"
+  ],
+  "installation": [
+    "Consulta las instrucciones oficiales del autor."
+  ]
+}

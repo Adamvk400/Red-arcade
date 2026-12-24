@@ -1,0 +1,10 @@
+---
+import {imageUrl} from '../lib/games.mjs';
+const {game}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<article class="game-card" data-game data-slug={game.slug} data-title={game.title} data-category={game.category} data-platform={game.platform} data-providers={JSON.stringify(game.providers)} data-search={[game.title,game.description,game.category,game.platform,...game.tags,...game.providers].join(' ')} data-featured={game.featured?'1':'0'} data-date={game.date}>
+<a class="game-art" href={base+'games/'+game.slug+'/'} aria-label={'Ver '+game.title}>
+{game.cover?<img src={imageUrl(base,game.cover)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>:<div class="art-placeholder"><span aria-hidden="true">✦</span><strong>{game.title}</strong><small>RED ARCADE / {game.category.toUpperCase()}</small></div>}
+<span class="type-pill">↓ DESCARGA</span></a><button type="button" class="favorite" data-favorite={game.slug} aria-pressed="false" aria-label={'Añadir '+game.title+' a favoritos'} title="Favorito">♡</button>
+<div class="card-content"><div class="card-meta"><span>{game.category}</span><span>GRATIS</span></div><h3><a href={base+'games/'+game.slug+'/'}>{game.title}</a></h3><p>{game.description}</p><div class="server-tags">{game.providers.map(p=><span>{p}</span>)}</div><div class="card-bottom"><span>{game.platform}{game.sizeLabel?' · '+game.sizeLabel:''}</span><a class="card-action" href={base+'games/'+game.slug+'/#descargas'}>Descargar ↗</a></div></div></article>

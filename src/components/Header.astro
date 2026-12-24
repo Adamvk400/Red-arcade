@@ -1,0 +1,4 @@
+---
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<header class="site-header"><div class="shell nav-inner"><a class="brand" href={base} aria-label="Red Arcade, inicio"><span class="brand-mark" aria-hidden="true">R</span><span>RED<span class="accent">ARCADE</span><small>PLAY WITHOUT LIMITS</small></span></a><nav aria-label="Principal"><a href={base}>Inicio</a><a href={base+'#catalogo'}>Explorar</a><a href={base+'?favorites=1#catalogo'}>Favoritos</a><a href={base+'about/'}>Acerca de</a></nav><a class="nav-cta" href={base+'#catalogo'}>EXPLORAR <span aria-hidden="true">↗</span></a></div></header>
