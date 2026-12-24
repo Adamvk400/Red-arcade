@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {loadGames,slugify,prettySize} from '../src/lib/games.mjs';
+import {loadGames,providerOf,secureUrl,slugify} from '../src/lib/games.mjs';
 function fixture(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'red-arcade-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
-test('detecta archivos directos y carpetas web',t=>{const dir=fixture(t);fs.writeFileSync(path.join(dir,'Mi juego.zip'),'a');fs.mkdirSync(path.join(dir,'neon'));fs.writeFileSync(path.join(dir,'neon','index.html'),'<html></html>');fs.writeFileSync(path.join(dir,'neon','game.json'),JSON.stringify({title:'Neon',featured:true,category:'Arcade'}));const games=loadGames(dir);assert.equal(games.length,2);assert.equal(games[0].type,'browser');assert.equal(games[1].file,'games/Mi%20juego.zip');assert.equal(games[1].type,'download');});
-test('rechaza rutas fuera de la carpeta',t=>{const dir=fixture(t);fs.mkdirSync(path.join(dir,'bad'));fs.writeFileSync(path.join(dir,'bad','game.json'),JSON.stringify({file:'../secret.html'}));assert.throws(()=>loadGames(dir),/no válido/);});
-test('rechaza identificadores duplicados',t=>{const dir=fixture(t);fs.writeFileSync(path.join(dir,'a.zip'),'x');fs.writeFileSync(path.join(dir,'a.html'),'x');assert.throws(()=>loadGames(dir),/duplicado/);});
-test('requiere seleccionar el archivo principal si hay varios',t=>{const dir=fixture(t);fs.mkdirSync(path.join(dir,'game'));fs.writeFileSync(path.join(dir,'game','a.zip'),'x');fs.writeFileSync(path.join(dir,'game','b.zip'),'x');assert.throws(()=>loadGames(dir),/indica/);});
-test('normaliza y formatea',()=>{assert.equal(slugify('¡Árcade 2!'),'arcade-2');assert.equal(prettySize(1024),'1.0 KB');});
+function write(dir,name,meta){fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(meta));}
+test('una ficha externa sin archivos de juego',t=>{const dir=fixture(t);write(dir,'mi-juego',{title:'Mi juego',downloadUrl:'https://www.mediafire.com/file/example',size:'2 GB'});const [g]=loadGames(dir,dir);assert.equal(g.slug,'mi-juego');assert.deepEqual(g.providers,['MediaFire']);assert.equal(g.sizeLabel,'2 GB');});
+test('varios espejos, deduplicación y detección real del dominio',t=>{const dir=fixture(t);write(dir,'juego',{downloads:['https://mega.nz/file/example','https://mega.nz/file/example',{url:'https://mediafire.com.evil.example/file',label:'Alternativa'}]});const [g]=loadGames(dir,dir);assert.equal(g.downloads.length,2);assert.deepEqual(g.providers,['MEGA','mediafire.com.evil.example']);});
+test('rechaza protocolos inseguros y credenciales',()=>{for(const u of ['javascript:alert(1)','http://example.com','https://user:pass@example.com','mal'])assert.throws(()=>secureUrl(u));assert.equal(providerOf('https://drive.google.com/file/d/example'),'Google Drive');});
+test('rechaza fichas sin enlaces y slugs duplicados',t=>{const dir=fixture(t);write(dir,'a',{});assert.throws(()=>loadGames(dir,dir),/Añade/);write(dir,'a',{downloadUrl:'https://example.com/a'});write(dir,'b',{slug:'a',downloadUrl:'https://example.com/b'});assert.throws(()=>loadGames(dir,dir),/duplicado/);});
+test('portada automática y rechazo de traversal',t=>{const dir=fixture(t);fs.mkdirSync(path.join(dir,'juego'));fs.writeFileSync(path.join(dir,'juego','cover.webp'),'x');write(dir,'juego',{downloadUrl:'https://example.com/a'});assert.equal(loadGames(dir,dir)[0].cover,'images/games/juego/cover.webp');write(dir,'juego',{downloadUrl:'https://example.com/a',cover:'../cover.webp'});assert.throws(()=>loadGames(dir,dir),/Imagen inexistente/);});
+test('normaliza nombres',()=>assert.equal(slugify('¡Árcade 2!'),'arcade-2'));

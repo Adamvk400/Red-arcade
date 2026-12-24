@@ -13,24 +13,24 @@ function updateFavorites(){
 }
 function render(){
   const q=normalize($('search')?.value).trim().split(/\s+/).filter(Boolean);
-  const category=$('category')?.value||'',type=$('type')?.value||'',platform=$('platform')?.value||'',fav=$('favorites-only')?.checked;
+  const category=$('category')?.value||'',provider=$('provider')?.value||'',platform=$('platform')?.value||'',fav=$('favorites-only')?.checked;
   const sort=$('sort')?.value||'featured';
   const sorted=[...cards].sort((a,b)=>{
     const x=a.dataset,y=b.dataset,alpha=x.title.localeCompare(y.title,'es');
-    return sort==='az'?alpha:sort==='new'?y.date.localeCompare(x.date)||alpha:sort==='size'?Number(x.size)-Number(y.size)||alpha:Number(y.featured)-Number(x.featured)||alpha;
+    return sort==='az'?alpha:sort==='new'?y.date.localeCompare(x.date)||alpha:Number(y.featured)-Number(x.featured)||alpha;
   });
   let count=0;
-  for(const card of sorted){const d=card.dataset;const match=q.every(t=>normalize(d.search).includes(t))&&(!category||d.category===category)&&(!type||d.type===type)&&(!platform||d.platform===platform)&&(!fav||favorites.has(d.slug));card.hidden=!match;if(match)count++;grid?.append(card);}
+  for(const card of sorted){const d=card.dataset;const match=q.every(t=>normalize(d.search).includes(t))&&(!category||d.category===category)&&(!provider||JSON.parse(d.providers||'[]').includes(provider))&&(!platform||d.platform===platform)&&(!fav||favorites.has(d.slug));card.hidden=!match;if(match)count++;grid?.append(card);}
   if($('results')) $('results').textContent=count+' '+(count===1?'juego':'juegos');
   if($('empty')) $('empty').hidden=count!==0;
   document.querySelectorAll('[data-category-chip]').forEach(b=>{const active=b.dataset.categoryChip===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
 }
 document.querySelectorAll('[data-favorite]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.favorite;if(favorites.has(id))favorites.delete(id);else favorites.add(id);try{localStorage.setItem(key,JSON.stringify([...favorites]));}catch{}updateFavorites();render();}));
 const params=new URLSearchParams(location.search);
-for(const id of ['category','type','platform','sort']){const el=$(id),v=params.get(id);if(el&&v&&[...el.options].some(o=>o.value===v))el.value=v;}
+for(const id of ['category','provider','platform','sort']){const el=$(id),v=params.get(id);if(el&&v&&[...el.options].some(o=>o.value===v))el.value=v;}
 if($('search'))$('search').value=params.get('q')||'';
 if($('favorites-only'))$('favorites-only').checked=params.get('favorites')==='1';
-for(const id of ['search','category','type','platform','sort','favorites-only'])$(id)?.addEventListener(id==='search'?'input':'change',render);
+for(const id of ['search','category','provider','platform','sort','favorites-only'])$(id)?.addEventListener(id==='search'?'input':'change',render);
 document.querySelectorAll('[data-category-chip]').forEach(btn=>btn.addEventListener('click',()=>{if($('category'))$('category').value=btn.dataset.categoryChip;render();}));
-$('reset')?.addEventListener('click',()=>{for(const id of ['search','category','type','platform'])if($(id))$(id).value='';if($('sort'))$('sort').value='featured';if($('favorites-only'))$('favorites-only').checked=false;render();});
+$('reset')?.addEventListener('click',()=>{for(const id of ['search','category','provider','platform'])if($(id))$(id).value='';if($('sort'))$('sort').value='featured';if($('favorites-only'))$('favorites-only').checked=false;render();});
 updateFavorites();render();
