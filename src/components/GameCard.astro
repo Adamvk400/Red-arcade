@@ -1,0 +1,12 @@
+---
+import {prettySize} from '../lib/games.mjs';
+const {game}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<article class="game-card" data-game data-slug={game.slug} data-title={game.title} data-category={game.category} data-type={game.type} data-platform={game.platform} data-search={[game.title,game.description,game.category,game.platform,...game.tags].join(' ')} data-featured={game.featured?'1':'0'} data-date={game.date} data-size={game.size}>
+<a class="game-art" href={base+'games/'+game.slug+'/'} aria-label={'Ver '+game.title}>
+{game.cover?<img src={base+game.cover} alt="" loading="lazy" decoding="async"/>:<div class="art-placeholder"><span aria-hidden="true">✦</span><strong>{game.title}</strong><small>RED ARCADE / {game.category.toUpperCase()}</small></div>}
+<span class="type-pill">{game.type==='browser'?'▶ WEB':'↓ DESCARGA'}</span>
+</a><button type="button" class="favorite" data-favorite={game.slug} aria-pressed="false" aria-label={'Añadir '+game.title+' a favoritos'} title="Favorito">♡</button>
+<div class="card-content"><div class="card-meta"><span>{game.category}</span><span>{game.demo?'DEMO ORIGINAL':'GRATIS'}</span></div><h3><a href={base+'games/'+game.slug+'/'}>{game.title}</a></h3><p>{game.description}</p><div class="card-bottom"><span>{game.platform}{game.type==='download'?' · '+prettySize(game.size):''}</span><a class="card-action" href={base+'games/'+game.slug+'/'}>{game.type==='browser'?'Jugar':'Ver juego'} ↗</a></div></div>
+</article>

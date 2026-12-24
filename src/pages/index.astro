@@ -1,0 +1,16 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import GameCard from '../components/GameCard.astro';
+import FilterPanel from '../components/FilterPanel.astro';
+import {loadGames} from '../lib/games.mjs';
+const games=loadGames(), categories=[...new Set(games.map(g=>g.category))].sort(),platforms=[...new Set(games.map(g=>g.platform))].sort();
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<MainLayout title="Red Arcade — Tu próxima partida">
+<section class="hero"><div class="hero-image" style={'background-image:url('+base+'images/red-arcade-hero.png)'}></div><div class="shell hero-content"><p class="eyebrow"><span class="status-dot"></span> TU PORTAL DE VIDEOJUEGOS GRATUITOS</p><h1>LA PRÓXIMA<br/>PARTIDA <span>EMPIEZA AQUÍ.</span></h1><p class="hero-copy">Descubre nuevos mundos, revive la esencia arcade y encuentra tu próximo juego favorito. Sin coste.</p><div class="hero-actions"><a class="button primary" href="#catalogo">Explorar catálogo <span>↗</span></a><a class="button secondary" href={base+'?type=browser#catalogo'}>▶ Jugar online</a></div><div class="hero-stats"><div><strong>{String(games.length).padStart(2,'0')}</strong><small>JUEGOS</small></div><div><strong>{String(categories.length).padStart(2,'0')}</strong><small>CATEGORÍAS</small></div><div><strong>0 €</strong><small>ACCESO</small></div></div></div><div class="hero-coordinate mono" aria-hidden="true">RED / ARCADE // 002</div></section>
+<section class="shell catalog-section" id="catalogo"><div class="section-head"><div><p class="eyebrow">01 / LA BIBLIOTECA</p><h2>Explora el catálogo<span class="accent">.</span></h2><p>Selecciona un género, filtra por plataforma o encuentra un título.</p></div><span class="library-count mono">{games.length} TÍTULOS DISPONIBLES</span></div>
+{categories.length>0&&<div class="category-strip" aria-label="Categorías"><button class="chip active" data-category-chip="">Todos</button>{categories.map(c=><button class="chip" data-category-chip={c}>{c}</button>)}</div>}
+<FilterPanel categories={categories} platforms={platforms}/><div class="game-grid" id="games-grid">{games.map(game=><GameCard game={game}/>)}</div><div class="empty" id="empty" hidden><span>⌕</span><h3>No hay juegos que coincidan</h3><p>Prueba otra búsqueda o elimina los filtros.</p></div><noscript><p>Activa JavaScript para usar los filtros y guardar favoritos. Las fichas siguen siendo accesibles.</p></noscript></section>
+<section class="shell info-band"><div><p class="eyebrow">02 / RED ARCADE</p><h2>Más juegos. Más partidas.</h2><p>Un catálogo que crece con nuevas incorporaciones. Guarda tus favoritos y vuelve cuando quieras.</p></div><a class="button secondary" href={base+'about/'}>Conoce el proyecto ↗</a></section>
+<script>import '../scripts/catalog.js';</script>
+</MainLayout>

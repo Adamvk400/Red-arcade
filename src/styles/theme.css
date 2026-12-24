@@ -1,0 +1,2 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--bg:#0b0b0f;--surface:#141419;--surface-2:#1a1a22;--line:#2c2c35;--text:#f5f4f8;--muted:#a8a7b2;--red:#ff3b4e;--red-2:#b71932;--green:#73f0ab;--display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--body:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace;--radius:14px}

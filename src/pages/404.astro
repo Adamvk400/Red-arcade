@@ -1,0 +1,5 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<MainLayout title="404 | Red Arcade"><div class="shell about"><p class="eyebrow">ERROR / 404</p><h1>Game over<span class="accent">.</span></h1><p>No se ha encontrado esta página.</p><a class="button primary" href={base}>Volver al inicio</a></div></MainLayout>

@@ -1,0 +1,8 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import {loadGames,slugify} from '../../lib/games.mjs';
+export function getStaticPaths(){const groups=new Map();for(const game of loadGames()){const slug=slugify(game.category)||'otros';if(!groups.has(slug)) groups.set(slug,[]);groups.get(slug).push(game);}return [...groups].map(([category,games])=>({params:{category},props:{games}}));}
+const {games}=Astro.props;const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<MainLayout title={games[0].category+' | Red Arcade'}><section class="shell catalog-section"><a class="back" href={base+'#catalogo'}>← Catálogo</a><h1>{games[0].category}</h1><div id="games-grid" class="game-grid">{games.map(game=><GameCard game={game}/>)}</div></section><script>import '../../scripts/catalog.js';</script></MainLayout>
